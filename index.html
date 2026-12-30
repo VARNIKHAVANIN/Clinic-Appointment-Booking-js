@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinic Appointment Booking System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <div>
+      <div class="brand">Care<span>Point</span> Clinic</div>
+      <div class="sub">Appointment Booking & Clinic Management</div>
+    </div>
+    <div class="sub">
+      Offline, data saved in this browser.
+      <span id="who"></span>
+      <button class="secondary small" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="no-print">
+      <nav id="nav">
+        <button data-page="pbook" hidden>▣ &nbsp; Book appointment</button>
+        <button data-page="pmine" hidden>☷ &nbsp; My appointments</button>
+        <button data-page="dashboard" hidden>▦ &nbsp; Admin dashboard</button>
+        <button data-page="rdash" hidden>▦ &nbsp; Front desk</button>
+        <button data-page="ddash" hidden>▦ &nbsp; My dashboard</button>
+        <button data-page="patients" hidden>♙ &nbsp; Patients</button>
+        <button data-page="departments" hidden>▤ &nbsp; Departments</button>
+        <button data-page="doctors" hidden>✚ &nbsp; Doctors</button>
+        <button data-page="appointments" hidden>▣ &nbsp; Appointments</button>
+        <button data-page="reception" hidden>☷ &nbsp; Daily queue</button>
+        <button data-page="mine" hidden>▣ &nbsp; My schedule</button>
+        <button data-page="dhist" hidden>☷ &nbsp; History</button>
+        <button data-page="reports" hidden>▤ &nbsp; Reports</button>
+        <button data-page="settings" hidden>⚙ &nbsp; Settings</button>
+      </nav>
+    </aside>
+
+    <main>
+
+      <section id="page-pbook" class="page">
+        <h1>Book an appointment</h1>
+        <p class="hint">Choose a doctor and date, then tap a time.</p>
+        <div class="panel">
+          <form id="bookForm" novalidate>
+            <div class="fields">
+              <div class="field"><label for="qDept">Department</label><select id="qDept"></select></div>
+              <div class="field"><label for="qDoc">Doctor</label><select id="qDoc"></select></div>
+              <div class="field full"><label for="qDate">Date</label><input id="qDate" type="date"></div>
+              <div class="field full"><label>Available time slots</label>
+                <div id="qSlots" class="slots"></div>
+              </div>
+              <div class="field full"><label for="qReason">Reason for visit (at least 10 characters)</label><textarea
+                  id="qReason"></textarea></div>
+            </div>
+            <div class="actions"><button class="primary">Confirm appointment</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="page-pmine" class="page">
+        <h1>My appointments</h1>
+        <p class="hint">View your slip or cancel a booking.</p>
+        <div class="panel">
+          <div class="tablewrap" id="pTable"></div>
+        </div>
+      </section>
+
+      <section id="page-dashboard" class="page">
+        <div class="welcome">
+          <h1 id="hiAdmin"></h1>
+          <p>Clinic overview, records and management.</p>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <div class="metric" id="mPatients">0</div>
+            <div class="metric-label">Total patients</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="mDoctors">0</div>
+            <div class="metric-label">Total doctors</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="mDepartments">0</div>
+            <div class="metric-label">Departments</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="mAppointments">0</div>
+            <div class="metric-label">Appointments</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="mToday">0</div>
+            <div class="metric-label">Today's appointments</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="mBooked">0</div>
+            <div class="metric-label">Booked</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="mCompleted">0</div>
+            <div class="metric-label">Completed</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="mCancelled">0</div>
+            <div class="metric-label">Cancelled</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="mNoShow">0</div>
+            <div class="metric-label">No-show</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="mAvailable">0</div>
+            <div class="metric-label">Doctors with a free slot today</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Management shortcuts</h2>
+          <p class="muted" id="overview"></p>
+          <div class="actions">
+            <button type="button" class="primary" data-go="departments" data-form="deptForm">Manage departments</button>
+            <button type="button" class="secondary" data-go="doctors" data-form="doctorForm">Doctors, schedules and
+              leave</button>
+            <button type="button" class="secondary" data-go="patients" data-form="patientForm">Manage patients</button>
+            <button type="button" class="secondary" data-go="appointments" data-form="appointmentForm">All
+              appointments</button>
+            <button type="button" class="secondary" data-go="settings" data-form="holidayForm">Holidays, breaks and
+              settings</button>
+            <button type="button" class="secondary" data-go="reports" data-form="">View reports</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Recent appointments</h2>
+          <div id="recent"></div>
+        </div>
+      </section>
+
+      <section id="page-rdash" class="page">
+        <div class="welcome">
+          <h1 id="hiDesk"></h1>
+          <p>Front desk: check patients in and keep the queue moving.</p>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <div class="metric" id="rToday">0</div>
+            <div class="metric-label">Today's appointments</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="rWaiting">0</div>
+            <div class="metric-label">Waiting (not yet seen)</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="rArrived">0</div>
+            <div class="metric-label">Arrived</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="rConsult">0</div>
+            <div class="metric-label">In consultation</div>
+          </div>
+          <div class="card">
+            <div class="metric" id="rDone">0</div>
+            <div class="metric-label">Completed consultations</div>
+          </div>
+        </div>
+        <div class="split">
+          <div>
+            <div class="panel">
+              <h2>Today's patient queue</h2>
+              <div class="tablewrap" id="rQueue"></div>
+            </div>
+            <div class="panel">
+              <h2>Upcoming appointments</h2>
+              <div class="tablewrap" id="rUpcoming"></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <h2>Quick actions</h2>
+              <div class="stack">
+                <button type="button" class="primary" data-go="patients" data-form="patientForm">Register
+                  patient</button>
+                <button type="button" class="secondary" data-go="appointments" data-form="appointmentForm">Book
+                  appointment</button>
+                <button type="button" class="secondary" data-go="reception" data-form="walkinForm">Walk-in
+                  registration</button>
+                <button type="button" class="secondary" data-go="reception" data-form="blockForm">Block a time
+                  slot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-ddash" class="page">
+        <div class="welcome">
+          <h1 id="hiDoc"></h1>
+          <p>Your patients and schedule.</p>
+        </div>
+        <div class="docsplit">
+          <div>
+            <div class="panel">
+              <h2>My profile</h2>
+              <div id="profile"></div>
+            </div>
+          </div>
+          <div>
+            <div class="cards">
+              <div class="card">
+                <div class="metric" id="dToday">0</div>
+                <div class="metric-label">Today's appointments</div>
+              </div>
+              <div class="card">
+                <div class="metric" id="dWaiting">0</div>
+                <div class="metric-label">Waiting patients</div>
+              </div>
+              <div class="card">
+                <div class="metric" id="dConsult">0</div>
+                <div class="metric-label">In consultation</div>
+              </div>
+              <div class="card">
+                <div class="metric" id="dDone">0</div>
+                <div class="metric-label">Completed</div>
+              </div>
+              <div class="card">
+                <div class="metric" id="dUpcoming">0</div>
+                <div class="metric-label">Upcoming</div>
+              </div>
+            </div>
+            <div class="panel">
+              <h2>Today's appointments</h2>
+              <div class="tablewrap" id="dTodayTable"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-reports" class="page">
+        <h1>Reports and statistics</h1>
+        <p class="hint">Calculated from saved records.</p>
+        <div class="panel">
+          <h2>By status</h2>
+          <div class="tablewrap" id="repStatus"></div>
+        </div>
+        <div class="panel">
+          <h2>By doctor</h2>
+          <div class="tablewrap" id="repDoctor"></div>
+        </div>
+        <div class="panel">
+          <h2>By department</h2>
+          <div class="tablewrap" id="repDept"></div>
+        </div>
+      </section>
+
+      <section id="page-dhist" class="page">
+        <h1>Appointment history</h1>
+        <p class="hint">Your past and closed appointments.</p>
+        <div class="panel">
+          <h2>History</h2>
+          <div class="tablewrap" id="dHistTable"></div>
+        </div>
+      </section>
+
+      <section id="page-patients" class="page">
+        <h1>Patients</h1>
+        <p class="hint">Register and manage patients.</p>
+        <div class="panel">
+          <h2 id="patientFormTitle">Register patient</h2>
+          <form id="patientForm">
+            <input type="hidden" id="patientId">
+            <div class="fields">
+              <div class="field"><label>Patient full name *</label><input id="pName" required maxlength="70"
+                  placeholder="Enter full name"></div>
+              <div class="field"><label>Age *</label><input id="pAge" type="number" min="0" max="120" required
+                  placeholder="Age"></div>
+              <div class="field"><label>Gender *</label>
+                <select id="pGender" required>
+                  <option value="">Select gender</option>
+                  <option>Female</option>
+                  <option>Male</option>
+                  <option>Other</option>
+                  <option>Prefer not to say</option>
+                </select>
+              </div>
+              <div class="field"><label>Mobile number *</label><input id="pPhone" inputmode="numeric" maxlength="10"
+                  pattern="[0-9]{10}" required placeholder="10-digit mobile number"></div>
+              <div class="field"><label>Email (optional)</label><input id="pEmail" type="email"
+                  placeholder="name@example.com"></div>
+              <div class="field"><label>Patient type</label><select id="pType">
+                  <option>New patient</option>
+                  <option>Existing patient</option>
+                </select></div>
+            </div>
+            <div class="actions">
+              <button class="primary" type="submit">Save patient</button>
+              <button class="secondary" type="reset" onclick="clearPatientForm()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Patient records</h2>
+          <div class="filters"><input id="patientSearch" type="search" placeholder="Search name, mobile or email"></div>
+          <div class="tablewrap" id="patientTable"></div>
+        </div>
+      </section>
+
+      <section id="page-departments" class="page">
+        <h1>Departments</h1>
+        <p class="hint">Add the departments available in your clinic. Default departments are included.</p>
+        <div class="panel">
+          <h2>Add department</h2>
+          <form id="deptForm" novalidate>
+            <input type="hidden" id="deptId">
+            <div class="fields">
+              <div class="field"><label>Department name *</label><input id="dName" required
+                  placeholder="e.g. General Medicine"></div>
+              <div class="field"><label>Description</label><input id="dDesc" placeholder="Short description (optional)">
+              </div>
+            </div>
+            <div class="actions"><button class="primary">Save department</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Department list</h2>
+          <div id="deptTable"></div>
+        </div>
+      </section>
+
+      <section id="page-doctors" class="page">
+        <h1>Doctors</h1>
+        <p class="hint">Add doctor profiles and consultation timings before booking appointments.</p>
+        <div class="panel">
+          <h2>Add doctor</h2>
+          <form id="doctorForm">
+            <input type="hidden" id="doctorId">
+            <div class="fields">
+              <div class="field"><label>Doctor name *</label><input id="docName" required placeholder="Dr. Full Name">
+              </div>
+              <div class="field"><label>Department *</label><select id="docDept" required></select></div>
+              <div class="field"><label>Specialisation</label><input id="docSpec" placeholder="Specialisation"></div>
+              <div class="field"><label>Qualification</label><input id="docQual" placeholder="e.g. MBBS, MD"></div>
+              <div class="field"><label>Consultation fee (₹)</label><input id="docFee" type="number" min="0" value="0">
+              </div>
+              <div class="field"><label>Appointment duration (minutes)</label><input id="docDuration" type="number"
+                  min="5" max="180" value="15" required></div>
+              <div class="field"><label for="wk0">Sunday hours (blank = off)</label><input id="wk0" type="text"
+                  placeholder="09:00-13:00,17:00-19:00"></div>
+              <div class="field"><label for="wk1">Monday hours (blank = off)</label><input id="wk1" type="text"
+                  placeholder="09:00-13:00,17:00-19:00"></div>
+              <div class="field"><label for="wk2">Tuesday hours (blank = off)</label><input id="wk2" type="text"
+                  placeholder="09:00-13:00,17:00-19:00"></div>
+              <div class="field"><label for="wk3">Wednesday hours (blank = off)</label><input id="wk3" type="text"
+                  placeholder="09:00-13:00,17:00-19:00"></div>
+              <div class="field"><label for="wk4">Thursday hours (blank = off)</label><input id="wk4" type="text"
+                  placeholder="09:00-13:00,17:00-19:00"></div>
+              <div class="field"><label for="wk5">Friday hours (blank = off)</label><input id="wk5" type="text"
+                  placeholder="09:00-13:00,17:00-19:00"></div>
+              <div class="field"><label for="wk6">Saturday hours (blank = off)</label><input id="wk6" type="text"
+                  placeholder="09:00-13:00,17:00-19:00"></div>
+              <div class="field"><label for="docPin">Doctor login password (blank = doctor123)</label><input id="docPin"
+                  type="password" maxlength="30" autocomplete="new-password"></div>
+              <div class="field"><label><input id="docActive" type="checkbox" checked style="width:auto"> Doctor is
+                  accepting appointments</label></div>
+              <div class="field"><label>Languages</label><input id="docLang" placeholder="e.g. Tamil, English"></div>
+            </div>
+            <div class="actions">
+              <button class="primary">Save doctor</button>
+              <button class="secondary" type="reset" onclick="clearDoctorForm()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Doctor list</h2>
+          <div class="filters">
+            <input id="doctorSearch" type="search" placeholder="Search name, specialisation or language">
+            <select id="docDeptFilter"></select>
+          </div>
+          <div class="tablewrap" id="doctorTable"></div>
+        </div>
+        <div class="panel">
+          <h2>Doctor leave</h2>
+          <form id="leaveForm" novalidate>
+            <div class="fields">
+              <div class="field"><label for="leaveDoc">Doctor</label><select id="leaveDoc"></select></div>
+              <div class="field"><label for="leaveFrom">From</label><input id="leaveFrom" type="date"></div>
+              <div class="field"><label for="leaveTo">To</label><input id="leaveTo" type="date"></div>
+            </div>
+            <div class="actions"><button class="primary">Add leave</button></div>
+          </form>
+          <div class="tablewrap" id="leaveTable"></div>
+        </div>
+      </section>
+
+      <section id="page-appointments" class="page">
+        <h1>Appointments</h1>
+        <p class="hint">Book an appointment using records you have entered. Available slots are generated from doctor
+          timings.</p>
+        <div class="panel">
+          <h2>Book appointment</h2>
+          <div class="notice">A token is generated only after you confirm the booking. A slot cannot be booked twice for
+            the same doctor.</div>
+          <p class="notice" id="resNote" hidden>Rescheduling. The old slot is kept until you confirm. <button
+              type="button" class="secondary small" id="stopRes">Keep original</button></p>
+          <form id="appointmentForm" novalidate>
+            <div class="fields">
+              <div class="field"><label>Patient *</label><select id="aPatient" required></select></div>
+              <div class="field"><label>Department *</label><select id="aDept" required></select></div>
+              <div class="field"><label>Doctor *</label><select id="aDoctor" required></select></div>
+              <div class="field"><label>Appointment date *</label><input id="aDate" type="date" required></div>
+              <div class="field full"><label>Available time slots *</label><select id="aSlot" required>
+                  <option value="">Select doctor, date and department first</option>
+                </select></div>
+              <div class="field full"><label>Reason for appointment *</label><textarea id="aReason" minlength="10"
+                  required placeholder="Briefly describe the reason (at least 10 characters)"></textarea></div>
+            </div>
+            <div class="actions">
+              <button type="button" class="secondary" id="findSlots">Find available slots</button>
+              <button class="primary" type="submit">Confirm appointment</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Appointment records</h2>
+          <div class="filters">
+            <input id="appointmentSearch" type="search" placeholder="Search token, patient, mobile or doctor">
+            <select id="appointmentFilter">
+              <option value="all">All appointments</option>
+              <option>Booked</option>
+              <option>Arrived</option>
+              <option>In consultation</option>
+              <option>Completed</option>
+              <option>Cancelled</option>
+              <option>No-show</option>
+            </select>
+            <select id="appointmentDoctor"></select>
+            <input id="appointmentDate" type="date" aria-label="Filter by date">
+          </div>
+          <div class="tablewrap" id="appointmentTable"></div>
+        </div>
+        <div class="panel">
+          <h2>Cancellation history</h2>
+          <div class="tablewrap" id="historyTable"></div>
+        </div>
+      </section>
+
+      <section id="page-reception" class="page">
+        <h1>Reception / Queue</h1>
+        <p class="hint">Check in patients and update their visit status.</p>
+        <div class="panel">
+          <h2>Today's queue</h2>
+          <div class="tablewrap" id="queueTable"></div>
+        </div>
+        <div class="panel">
+          <h2>Walk-in patient</h2>
+          <form id="walkinForm" novalidate>
+            <div class="fields">
+              <div class="field"><label for="wName">Patient name</label><input id="wName" type="text"></div>
+              <div class="field"><label for="wAge">Age</label><input id="wAge" type="number"></div>
+              <div class="field"><label for="wGender">Gender</label>
+                <select id="wGender">
+                  <option value="">Select</option>
+                  <option>Female</option>
+                  <option>Male</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field"><label for="wPhone">Mobile number</label><input id="wPhone" type="tel" maxlength="10">
+              </div>
+              <div class="field"><label for="wDoc">Doctor</label><select id="wDoc"></select></div>
+              <div class="field"><label for="wReason">Reason (10+ characters)</label><input id="wReason" type="text">
+              </div>
+            </div>
+            <div class="actions"><button class="primary">Add walk-in</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Block a time slot</h2>
+          <form id="blockForm" novalidate>
+            <div class="fields">
+              <div class="field"><label for="blockDoc">Doctor</label><select id="blockDoc"></select></div>
+              <div class="field"><label for="blockDate">Date</label><input id="blockDate" type="date"></div>
+              <div class="field"><label for="blockFrom">From</label><input id="blockFrom" type="time"></div>
+              <div class="field"><label for="blockTo">To</label><input id="blockTo" type="time"></div>
+            </div>
+            <div class="actions"><button class="primary">Block time</button></div>
+          </form>
+          <div class="tablewrap" id="blockTable"></div>
+        </div>
+      </section>
+
+      <section id="page-settings" class="page">
+        <h1>Settings</h1>
+        <p class="hint">Configure booking rules for this browser-based demonstration.</p>
+        <div class="panel">
+          <h2>Clinic booking settings</h2>
+          <form id="settingsForm">
+            <div class="fields">
+              <div class="field"><label>Minimum advance booking (minutes)</label><input id="sLead" type="number" min="0"
+                  max="1440" value="30"></div>
+              <div class="field"><label>Cancellation cutoff (hours before appointment)</label><input id="sCancel"
+                  type="number" min="0" max="72" value="2"></div>
+              <div class="field"><label>Buffer between appointments (minutes)</label><input id="sBuffer" type="number"
+                  min="0" max="60" value="5"></div>
+            </div>
+            <div class="actions">
+              <button class="primary">Save settings</button>
+              <button type="button" class="danger" onclick="resetAll()">Reset all data</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Clinic holidays</h2>
+          <form id="holidayForm" novalidate>
+            <div class="fields">
+              <div class="field"><label for="hDate">Date</label><input id="hDate" type="date"></div>
+              <div class="field"><label for="hName">Name</label><input id="hName" type="text"></div>
+            </div>
+            <div class="actions"><button class="primary">Add holiday</button></div>
+          </form>
+          <div class="tablewrap" id="holidayTable"></div>
+        </div>
+        <div class="panel">
+          <h2>Daily break times</h2>
+          <form id="breakForm" novalidate>
+            <div class="fields">
+              <div class="field"><label for="bFrom">From</label><input id="bFrom" type="time"></div>
+              <div class="field"><label for="bTo">To</label><input id="bTo" type="time"></div>
+            </div>
+            <div class="actions"><button class="primary">Add break</button></div>
+          </form>
+          <div class="tablewrap" id="breakTable"></div>
+        </div>
+        <div class="notice">Privacy note: this demo stores data in your browser's localStorage. It is not encrypted, not
+          shared across devices, and must not be used for real sensitive medical records.</div>
+      </section>
+
+      <section id="page-mine" class="page">
+        <h1>My schedule</h1>
+        <p class="hint">Your active appointments from today onwards.</p>
+        <div class="panel">
+          <h2>Appointments</h2>
+          <div class="tablewrap" id="mineTable"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div id="login">
+    <div class="panel">
+      <h2>CarePoint sign in</h2>
+      <p class="notice">Demo login, not real security.<br>
+        <b>Patient:</b> enter your mobile number. New patients also fill in name, age and gender.<br>
+        <b>Staff:</b> admin / admin123, receptionist / reception123, doctor / doctor123
+      </p>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="lRole">Role</label>
+          <select id="lRole">
+            <option value="patient">Patient</option>
+            <option value="admin">Admin</option>
+            <option value="receptionist">Receptionist</option>
+            <option value="doctor">Doctor</option>
+          </select>
+        </div>
+        <div id="lDocBox" hidden>
+          <div class="field"><label for="lDoc">Doctor</label><select id="lDoc"></select></div>
+        </div>
+        <div id="lPatBox">
+          <div class="field"><label for="lPhone">Mobile number</label><input id="lPhone" inputmode="numeric"
+              maxlength="10"></div>
+          <div class="field"><label for="lName">Name (new patients)</label><input id="lName"></div>
+          <div class="field"><label for="lAge">Age (new patients)</label><input id="lAge" type="number"></div>
+          <div class="field"><label for="lGender">Gender (new patients)</label>
+            <select id="lGender">
+              <option value="">Select</option>
+              <option>Female</option>
+              <option>Male</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="lPassBox" hidden><label for="lPass">Password</label><input id="lPass" type="password">
+        </div>
+        <button class="primary">Sign in</button>
+      </form>
+    </div>
+  </div>
+
+  <dialog id="askBox">
+    <p id="askText"></p>
+    <div class="actions">
+      <button type="button" class="primary" id="askYes">Yes, continue</button>
+      <button type="button" class="secondary" id="askNo">No</button>
+    </div>
+  </dialog>
+
+  <dialog id="cancelBox">
+    <h2>Cancel appointment</h2>
+    <form id="cancelForm">
+      <input type="hidden" id="cancelId">
+      <div class="field"><label for="cancelReason">Reason for cancellation</label><input id="cancelReason" type="text"
+          maxlength="150"></div>
+      <div class="actions">
+        <button class="primary">Cancel appointment</button>
+        <button type="button" class="secondary" onclick="this.closest('dialog').close()">Keep it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="infoBox">
+    <div id="infoBody"></div>
+    <div class="actions"><button class="secondary" onclick="this.closest('dialog').close()">Close</button></div>
+  </dialog>
+
+  <dialog id="slipBox">
+    <div id="slipBody"></div>
+    <div class="actions">
+      <button class="primary" onclick="window.print()">Print appointment slip</button>
+      <button class="secondary" onclick="this.closest('dialog').close()">Close</button>
+    </div>
+  </dialog>
+
+  <div id="printArea"></div>
+  <script src="script.js"></script>
+</body>
+
+</html>
